@@ -1293,7 +1293,8 @@ Config.Skills = {
 -- in gk_armwrestle/shared/config.lua.
 --
 -- XP curve reminder (skills.lua): level 1 costs 100 XP, a full 0 -> 100 is
--- ~98,200. `xp` below is per rep, `secs` is how long one rep takes.
+-- ~98,200. `xp` below is per rep. A rep is counted from the movement: `bone`
+-- (31086 the head, 57005 the right hand) going down and back up.
 Config.Training = {
     enable = true,
 
@@ -1309,24 +1310,29 @@ Config.Training = {
     restSeconds = 60,
 
     exercises = {
-        pushups  = { label = 'Push-ups',       scenario = 'WORLD_HUMAN_PUSH_UPS',          secs = 3.0, xp = 20 },
-        situps   = { label = 'Sit-ups',        scenario = 'WORLD_HUMAN_SIT_UPS',           secs = 3.0, xp = 18 },
+        pushups  = { label = 'Push-ups',       scenario = 'WORLD_HUMAN_PUSH_UPS',          bone = 31086, xp = 20 },
+        situps   = { label = 'Sit-ups',        scenario = 'WORLD_HUMAN_SIT_UPS',           bone = 31086, xp = 18 },
         -- station = true: only at a gym station placed from em_toolkit's Gym
         -- builder (stored in data/gym.json), never as a command or on a prop model.
-        weights  = { label = 'Free weights',   scenario = 'WORLD_HUMAN_MUSCLE_FREE_WEIGHTS', secs = 4.0, xp = 28, station = true },
-        bench    = { label = 'Bench press',    scenario = 'PROP_HUMAN_SEAT_MUSCLE_BENCH_PRESS', secs = 4.5, xp = 34, atProp = true },
-        chinups  = { label = 'Chin-ups',       scenario = 'PROP_HUMAN_MUSCLE_CHIN_UPS',    secs = 4.0, xp = 30, atProp = true },
+        weights  = { label = 'Free weights',   scenario = 'WORLD_HUMAN_MUSCLE_FREE_WEIGHTS', bone = 57005, xp = 28, station = true },
+        bench    = { label = 'Bench press',    scenario = 'PROP_HUMAN_SEAT_MUSCLE_BENCH_PRESS', bone = 57005, xp = 34, atProp = true },
+        chinups  = { label = 'Chin-ups',       scenario = 'PROP_HUMAN_MUSCLE_CHIN_UPS',    bone = 31086, xp = 30, atProp = true },
     },
 
-    -- Real gym props (names from _tools/gtav_reference). Any placed copy of
-    -- these models gets the matching ox_target option, including the ones a gym
-    -- MLO places, as long as the MLO uses the stock models. Free weights are NOT
-    -- here: they are placed stations (see `station` above).
-    models = {
-        bench   = { 'prop_muscle_bench_01', 'prop_muscle_bench_02', 'prop_muscle_bench_03',
-                    'prop_muscle_bench_04', 'prop_muscle_bench_05', 'prop_muscle_bench_06',
-                    'prop_weight_bench_02', 'm25_2_prop_m52_gymbench_01a' },
-        chinups = { 'prop_beach_bars_01', 'prop_beach_bars_02', 'm25_2_prop_m52_gympullup_01a' },
+    -- Real gym props, each with the exercise the game has on it and where: its
+    -- own scenario point (the model's spawn point in v_sports.ytyp, which Muscle
+    -- Beach's gym-goers use), from the prop's origin in its own frame (x right,
+    -- y forward, z up) and the turn from its heading. Any placed copy of these
+    -- models gets the option, including a gym MLO's, as long as it uses the
+    -- stock models. Started at a prop's origin instead, the set played inside
+    -- the bench or under the sand; and of the bench models only bench_03 has a
+    -- bench press (bench_05 is a pull-up station). A model not listed here isn't
+    -- offered. Free weights are NOT here: they are placed stations (`station`).
+    placements = {
+        prop_muscle_bench_03 = { exercise = 'bench',   offset = vec3(0.020, -0.150, -0.260), turn = 180.0 },
+        prop_muscle_bench_05 = { exercise = 'chinups', offset = vec3(-0.014, 0.800, -0.032), turn = 180.0 },
+        prop_beach_bars_01   = { exercise = 'chinups', offset = vec3(-1.396, 0.139, 0.965),  turn = 180.0 },
+        prop_beach_bars_02   = { exercise = 'chinups', offset = vec3(0.000, 0.140, 0.965),   turn = 180.0 },
     },
 }
 
